@@ -1,5 +1,5 @@
 """
-Prof. Turing AI - Aplicação Web Interativa Streamlit + SDK google-genai
+Prof. Turing AI - Aplicação Web Interativa Streamlit + Hugging Face Inference API
 Tutor Agêntico de Ciência da Computação UNINTER
 """
 
@@ -20,13 +20,12 @@ from src.config import (
     get_formatted_system_prompt,
 )
 
-# Tenta importar o SDK oficial google-genai
+# Tenta importar o SDK oficial da Hugging Face Hub
 try:
-    from google import genai
-    from google.genai import types
-    GENAI_AVAILABLE = True
+    from huggingface_hub import InferenceClient
+    HF_AVAILABLE = True
 except ImportError:
-    GENAI_AVAILABLE = False
+    HF_AVAILABLE = False
 
 
 def init_page_config():
@@ -39,55 +38,51 @@ def init_page_config():
     )
 
 
-def get_api_key() -> str:
+def get_hf_token() -> str:
     """
-    Recupera a chave de API do Gemini em ordem de prioridade:
-    1. Streamlit Secrets (st.secrets["GEMINI_API_KEY"])
-    2. Variável de Ambiente (GEMINI_API_KEY)
-    3. Input do usuário na barra lateral
-    """
-    # 1. Tenta secrets do Streamlit
-    if "GEMINI_API_KEY" in st.secrets:
-        return st.secrets["GEMINI_API_KEY"]
-    
-    # 2. Tenta variável de ambiente
-    env_key = os.environ.get("GEMINI_API_KEY")
-    if env_key:
-        return env_key
+    Recupera o token do Hugging Face EXCLUSIVAMENTE via:
+    1. Streamlit Secrets (st.secrets["HUGGINGFACE_TOKEN"])
+    2. Variável de Ambiente (HUGGINGFACE_TOKEN)
 
-    # 3. Retorna chave armazenada na sessão se houver
-    return st.session_state.get("user_api_key", "")
+    Sem campos de entrada manual na interface, conforme especificação de segurança.
+    """
+    # 1. Tenta secrets do Streamlit (.streamlit/secrets.toml ou Streamlit Cloud Secrets)
+    if "HUGGINGFACE_TOKEN" in st.secrets:
+        return st.secrets["HUGGINGFACE_TOKEN"]
+
+    # 2. Tenta variável de ambiente do sistema
+    env_token = os.environ.get("HUGGINGFACE_TOKEN")
+    if env_token:
+        return env_token
+
+    return ""
 
 
 def render_sidebar():
-    """Renderiza a barra lateral com seletores e informações da UNINTER."""
+    """Renderiza a barra lateral com seletores de disciplina, modo de estudo e modelo open source."""
     with st.sidebar:
         st.image(
             "https://img.icons8.com/color/96/artificial-intelligence.png",
             width=70,
         )
         st.title("🎓 Prof. Turing AI")
-        st.caption("Tutor Socrático de Computação UNINTER")
+        st.caption("Tutor Socrático Open Source UNINTER")
         st.markdown("---")
 
-        # Configuração de API Key se não estiver definida
-        current_key = get_api_key()
-        if not current_key:
-            st.warning("🔑 Chave API do Gemini não detectada.")
-            user_key = st.text_input(
-                "Insira sua API Key do Google Gemini:",
-                type="password",
-                help="Obtenha sua chave gratuita em Google AI Studio (aistudio.google.com)",
-            )
-            if user_key:
-                st.session_state["user_api_key"] = user_key
-                st.rerun()
+        # Status de Autenticação Automática via Secrets
+        hf_token = get_hf_token()
+        if hf_token:
+            st.success("🔒 Hugging Face Secrets Conectado", icon="⚡")
         else:
-            st.success("✅ Gemini API Conectada", icon="⚡")
+            st.error("🔑 Segredo `HUGGINGFACE_TOKEN` Ausente", icon="🚨")
+            st.caption(
+                "Para ativar o tutor, configure a secret `HUGGINGFACE_TOKEN` "
+                "no painel **Secrets** do Streamlit Cloud ou no arquivo `.streamlit/secrets.toml`."
+            )
 
         st.markdown("### 📚 Configurações de Aprendizado")
 
-        # Seleção de Disciplina UNINTER
+        # Seleção de Módulo e Disciplina UNINTER
         category_options = list(UNINTER_CURRICULUM.keys())
         selected_category = st.selectbox(
             "Módulo Curricular UNINTER:",
@@ -112,10 +107,10 @@ def render_sidebar():
         # Exibe descrição curta do modo selecionado
         st.info(f"💡 **Modo Ativo:** {STUDY_MODES[selected_study_mode]}")
 
-        # Configurações Avançadas do Modelo
-        with st.expander("⚙️ Configurações do Modelo AI"):
+        # Configurações do Modelo Open Source no Hugging Face
+        with st.expander("⚙️ Modelo Open Source (Hugging Face)"):
             selected_model = st.selectbox(
-                "Modelo Gemini:",
+                "Modelo LLM Open Source:",
                 options=AVAILABLE_MODELS,
                 index=AVAILABLE_MODELS.index(DEFAULT_MODEL) if DEFAULT_MODEL in AVAILABLE_MODELS else 0,
             )
@@ -131,55 +126,52 @@ def render_sidebar():
             """
             ** Matriz UNINTER (3.210 Horas)**
             -  5 Módulos Temáticos
-            -  25+ Disciplinas Mapeadas
-            - 🤖 Metodologia Socrática EMRA/ZPD
-            -  Deploy Gratuito Streamlit Cloud
+            - 🤖 Modelos Open Source (Qwen / Llama)
+            - 🔒 Autenticação via `st.secrets`
+            - ☁️ Deploy Gratuito Streamlit Cloud
             """
         )
 
-        return selected_discipline, selected_study_mode, selected_model, temperature
+        return selected_discipline, selected_study_mode, selected_model, temperature, hf_token
 
 
-def stream_gemini_response(api_key: str, model_name: str, system_prompt: str, messages: list, temperature: float):
+def stream_hf_response(token: str, model_name: str, system_prompt: str, messages: list, temperature: float):
     """
-    Realiza a chamada streaming com o SDK oficial google-genai.
+    Realiza a chamada streaming com a Hugging Face Inference API via huggingface_hub.InferenceClient.
     """
-    if not GENAI_AVAILABLE:
-        yield "❌ Erro: O pacote `google-genai` não está instalado no ambiente. Verifique `requirements.txt`."
+    if not HF_AVAILABLE:
+        yield "❌ Erro: O pacote `huggingface_hub` não está instalado no ambiente. Verifique o `requirements.txt`."
         return
 
     try:
-        # Inicializa o cliente oficial google-genai
-        client = genai.Client(api_key=api_key)
+        # Inicializa o cliente oficial da Hugging Face Inference API
+        client = InferenceClient(model=model_name, token=token)
 
-        # Prepara o histórico no formato aceito pelo Gemini SDK ("user" e "model")
-        contents = []
+        # Prepara as mensagens incluindo a System Instruction no formato padrão OpenAI/HF
+        formatted_messages = [{"role": "system", "content": system_prompt}]
         for msg in messages:
-            role = "user" if msg["role"] == "user" else "model"
-            contents.append({
-                "role": role,
-                "parts": [{"text": msg["content"]}]
-            })
+            formatted_messages.append({"role": msg["role"], "content": msg["content"]})
 
-        # Configura a chamada com System Instruction
-        config = types.GenerateContentConfig(
-            system_instruction=system_prompt,
+        # Chamada streaming de Chat Completion
+        response_stream = client.chat_completion(
+            messages=formatted_messages,
+            max_tokens=2048,
+            stream=True,
             temperature=temperature,
         )
 
-        # Chamada streaming
-        response_stream = client.models.generate_content_stream(
-            model=model_name,
-            contents=contents,
-            config=config,
-        )
-
         for chunk in response_stream:
-            if chunk.text:
-                yield chunk.text
+            if chunk.choices and len(chunk.choices) > 0:
+                delta = chunk.choices[0].delta
+                if hasattr(delta, "content") and delta.content:
+                    yield delta.content
 
     except Exception as e:
-        yield f"\n\n⚠️ **Erro durante a comunicação com a API Gemini:**\n`{str(e)}`"
+        yield (
+            f"\n\n⚠️ **Erro durante a comunicação com a Hugging Face Inference API:**\n"
+            f"`{str(e)}`\n\n"
+            f" Verifique se o token em `st.secrets[\"HUGGINGFACE_TOKEN\"]` é válido e se o modelo `{model_name}` está disponível na API."
+        )
 
 
 def main():
@@ -191,8 +183,8 @@ def main():
             {
                 "role": "assistant",
                 "content": (
-                    "Olá, estudante da **UNINTER**! 🎓 Eu sou o **Prof. Turing AI**, seu Tutor Agêntico "
-                    "de Ciência da Computação.\n\n"
+                    "Olá, estudante da **UNINTER**! 🎓 Eu sou o **Prof. Turing AI**, seu Tutor Agêntico Open Source "
+                    "de Ciência da Computação alimentado por modelos de código aberto da Hugging Face.\n\n"
                     "Minha missão é te guiar no aprendizado de forma **Socrática**: não vou te dar respostas "
                     "ou códigos prontos de primeira, mas vou raciocinar com você passo a passo para que "
                     "você domine os conceitos da nossa matriz curricular de 3.210h.\n\n"
@@ -201,8 +193,8 @@ def main():
             }
         ]
 
-    # Renderiza a sidebar e captura configurações
-    selected_discipline, selected_study_mode, selected_model, temperature = render_sidebar()
+    # Renderiza a sidebar e captura configurações e o token do segredo
+    selected_discipline, selected_study_mode, selected_model, temperature, hf_token = render_sidebar()
 
     # Cabeçalho Principal da Aplicação
     st.title(f"🎓 {APP_TITLE}")
@@ -223,22 +215,29 @@ def main():
 
         # Gera o System Prompt dinâmico baseado na disciplina e modo selecionados
         system_prompt = get_formatted_system_prompt(selected_discipline, selected_study_mode)
-        api_key = get_api_key()
 
         # Resposta do Assistente com Streaming
         with st.chat_message("assistant", avatar="🎓"):
-            if not api_key:
-                st.error("🔑 Por favor, insira sua Gemini API Key na barra lateral para conversar com o Prof. Turing AI.")
+            if not hf_token:
+                st.error(
+                    "🔑 **Autenticação Necessária:**\n\n"
+                    "O segredo `HUGGINGFACE_TOKEN` não foi encontrado em `st.secrets`.\n\n"
+                    "**Como resolver no Streamlit Community Cloud:**\n"
+                    "1. Acesse o painel da sua aplicação em [share.streamlit.io](https://share.streamlit.io).\n"
+                    "2. Clique nos 3 pontinhos -> **Settings** -> **Secrets**.\n"
+                    "3. Adicione a linha: `HUGGINGFACE_TOKEN = \"hf_seu_token_aqui\"`.\n"
+                    "4. Salve e reinicie o aplicativo."
+                )
             else:
-                response_generator = stream_gemini_response(
-                    api_key=api_key,
+                response_generator = stream_hf_response(
+                    token=hf_token,
                     model_name=selected_model,
                     system_prompt=system_prompt,
                     messages=st.session_state.messages,
                     temperature=temperature,
                 )
                 full_response = st.write_stream(response_generator)
-                
+
                 # Guarda a resposta completa no histórico
                 if full_response:
                     st.session_state.messages.append({"role": "assistant", "content": full_response})

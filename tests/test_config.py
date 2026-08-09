@@ -1,5 +1,5 @@
 """
-Testes unitários automatizados para as configurações, prompts e matriz curricular do Prof. Turing AI
+Testes unitários automatizados para as configurações, prompts e matriz curricular do Prof. Turing AI (Hugging Face)
 """
 
 import sys
@@ -26,7 +26,7 @@ def test_uninter_curriculum_structure():
 
     # Verifica disciplinas fundamentais da Ciência da Computação
     all_disciplines = [disc for list_disc in UNINTER_CURRICULUM.values() for disc in list_disc]
-    
+
     assert "Algoritmos e Lógica de Programação" in all_disciplines
     assert "Estruturas de Dados e Algoritmos Avançados" in all_disciplines
     assert "Arquitetura e Organização de Computadores" in all_disciplines
@@ -49,7 +49,7 @@ def test_study_modes():
 def test_master_system_prompt_rules():
     """Garante que o Prompt Mestre possui as regras socráticas rígidas."""
     prompt = MASTER_SYSTEM_PROMPT.lower()
-    
+
     # Validações pedagógicas
     assert "socrática" in prompt or "socrático" in prompt
     assert "vygotsky" in prompt or "zpd" in prompt
@@ -59,7 +59,7 @@ def test_master_system_prompt_rules():
 
 
 def test_formatted_system_prompt_interpolation():
-    """Testa a geração dinâmica do System Prompt formatado."""
+    """Testa a geração dinâmica do System Prompt formatado sem erros de chaves LaTeX."""
     discipline = "Estruturas de Dados e Algoritmos Avançados"
     study_mode = "Resolução Guiada de Exercício (ZPD Socrático)"
 
@@ -70,7 +70,9 @@ def test_formatted_system_prompt_interpolation():
     assert "Resolução Guiada de Exercício" in formatted_prompt
 
 
-def test_models_config():
-    """Valida a configuração dos modelos Gemini."""
+def test_hf_models_config():
+    """Valida a configuração dos modelos Open Source do Hugging Face."""
     assert DEFAULT_MODEL in AVAILABLE_MODELS
-    assert len(AVAILABLE_MODELS) >= 1
+    assert "Qwen/Qwen2.5-Coder-7B-Instruct" in AVAILABLE_MODELS
+    assert "meta-llama/Meta-Llama-3.1-8B-Instruct" in AVAILABLE_MODELS
+    assert len(AVAILABLE_MODELS) >= 2

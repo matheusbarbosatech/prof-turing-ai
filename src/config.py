@@ -1,18 +1,19 @@
 """
-Prof. Turing AI - Módulo de Configurações, Matriz Curricular UNINTER e Prompts Mestre
+Prof. Turing AI - Módulo de Configurações, Matriz Curricular UNINTER e Prompts Mestre (Hugging Face Open Source)
 """
 
 from typing import Dict, List
 
 # Versão da Aplicação
 APP_TITLE = "Prof. Turing AI"
-APP_SUBTITLE = "Tutor Agêntico de Ciência da Computação UNINTER (Matriz 3.210h - 2025/2026)"
+APP_SUBTITLE = "Tutor Agêntico de Ciência da Computação UNINTER (Hugging Face Open Source)"
 
-# Modelos Gemini Suportados no SDK google-genai
-DEFAULT_MODEL = "gemini-2.5-flash"
+# Modelos Open Source Suportados na Hugging Face Inference API
+DEFAULT_MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
 AVAILABLE_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-pro",
+    "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "meta-llama/Meta-Llama-3.1-8B-Instruct",
+    "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
 ]
 
 # Matriz Curricular Oficial de Ciência da Computação UNINTER (3.210 Horas)

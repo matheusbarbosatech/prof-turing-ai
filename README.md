@@ -1,18 +1,21 @@
-# 🎓 Prof. Turing AI - Tutor Agêntico de Ciência da Computação UNINTER
+# 🎓 Prof. Turing AI - Tutor Agêntico de Ciência da Computação UNINTER (Hugging Face Open Source)
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://streamlit.io/)
-[![Google GenAI SDK](https://img.shields.io/badge/Google-GenAI%20SDK-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Inference%20API-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/)
 [![UNINTER CS](https://img.shields.io/badge/UNINTER-3.210h-FF6600.svg)](https://www.uninter.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Aplicação Web Interativa 100% em Python** desenvolvida para atuar como Tutor Agêntico e Professor Virtual Socrático de Ciência da Computação, alinhado à matriz curricular de 3.210 horas da **UNINTER (2025/2026)**.
+> **Aplicação Web Interativa 100% em Python** desenvolvida para atuar como Tutor Agêntico e Professor Virtual Socrático de Ciência da Computação, alimentada por modelos LLM de código aberto (como `Qwen/Qwen2.5-Coder-7B-Instruct` e `meta-llama/Meta-Llama-3.1-8B-Instruct`) via **Hugging Face Inference API** e alinhada à matriz curricular de 3.210 horas da **UNINTER (2025/2026)**.
 
 ---
 
 ## 🎯 Objetivo do Projeto
 
-O **Prof. Turing AI** é uma solução educacional open-source projetada para apoiar estudantes de graduação em Ciência da Computação. O sistema utiliza a API do **Google Gemini** através do novo SDK oficial `google-genai` e uma interface dinâmica em **Streamlit**, operando sem a necessidade de instâncias pesadas de backend ou setups complexos.
+O **Prof. Turing AI** é uma solução educacional open-source desenvolvida para apoiar estudantes de graduação em Ciência da Computação UNINTER. O sistema utiliza a API de Inferência do Hugging Face através do SDK oficial `huggingface_hub` e uma interface reativa em **Streamlit**.
+
+### 🔒 Autenticação Exclusiva via `st.secrets`
+Por motivos de segurança e conformidade para a nuvem, a autenticação é realizada **EXCLUSIVAMENTE** via o segredo `st.secrets["HUGGINGFACE_TOKEN"]` configurado no painel do Streamlit Cloud (ou no arquivo `.streamlit/secrets.toml` local), sem nenhum campo de inserção manual de chave na interface do usuário.
 
 ### 🧠 Metodologia Pedagógica Socrática (EMRA & Scaffolding ZPD)
 Diferente de IAs convencionais que entregam códigos ou soluções prontas, o **Prof. Turing AI** é instruído por um **System Prompt Mestre Socrático** para:
@@ -28,15 +31,16 @@ Diferente de IAs convencionais que entregam códigos ou soluções prontas, o **
 ```text
 prof-turing-ai/
 ├── .streamlit/
-│   └── config.toml          # Tema escuro personalizado do Streamlit (#0f172a / #3b82f6)
+│   ├── config.toml          # Tema escuro personalizado (#0f172a / #1e293b)
+│   └── secrets.toml.example # Exemplo do arquivo de segredos (HUGGINGFACE_TOKEN)
 ├── src/
 │   ├── __init__.py          # Inicialização do pacote Python
-│   ├── config.py            # Matriz Curricular UNINTER (3.210h), Prompts Mestre e Modos de Estudo
-│   └── app.py               # Interface Web Streamlit + SDK google-genai com streaming
+│   ├── config.py            # Modelos Open Source HF, Matriz UNINTER (3.210h) e Prompt Socrático
+│   └── app.py               # Interface Web Streamlit + Conexão com Hugging Face Inference API
 ├── tests/
 │   └── test_config.py       # Testes unitários com PyTest
 ├── .gitignore               # Proteção de credenciais, ambiente virtual e arquivos compilados
-├── requirements.txt         # Dependências do projeto preparadas para a nuvem
+├── requirements.txt         # Dependências 100% Python
 └── README.md                # Documentação técnica e guia de deploy
 ```
 
@@ -68,7 +72,7 @@ O tutor cobre todo o ciclo de disciplinas da graduação em Ciência da Computa�
 
 ### Pré-requisitos
 - Python 3.10 ou superior instalado.
-- Uma chave de API do Google Gemini (obtenha gratuitamente no [Google AI Studio](https://aistudio.google.com/)).
+- Um token de leitura gratuito do Hugging Face (obtenha em [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)).
 
 ### Passo a Passo
 
@@ -93,12 +97,15 @@ O tutor cobre todo o ciclo de disciplinas da graduação em Ciência da Computa�
    pip install -r requirements.txt
    ```
 
-4. **Configurar a API Key do Gemini (Opcional para execução local)**:
-   Crie um arquivo `.env` na raiz do projeto ou edite `.streamlit/secrets.toml`:
-   ```toml
-   GEMINI_API_KEY = "sua_chave_aqui"
+4. **Configurar o arquivo de Segredos Local**:
+   Copie o modelo de exemplo para `.streamlit/secrets.toml`:
+   ```bash
+   cp .streamlit/secrets.toml.example .streamlit/secrets.toml
    ```
-   *(Nota: Se preferir, você também pode inserir a chave diretamente pela barra lateral da interface web)*.
+   Edite `.streamlit/secrets.toml` e insira seu token:
+   ```toml
+   HUGGINGFACE_TOKEN = "hf_seu_token_aqui"
+   ```
 
 5. **Executar os testes automatizados com PyTest**:
    ```bash
@@ -109,49 +116,45 @@ O tutor cobre todo o ciclo de disciplinas da graduação em Ciência da Computa�
    ```bash
    streamlit run src/app.py
    ```
-   A aplicação será aberta automaticamente em seu navegador no endereço: `http://localhost:8501`.
+   A aplicação abrirá no endereço: `http://localhost:8501`.
 
 ---
 
 ## ☁️ Guia de Deploy Gratuito no Streamlit Community Cloud
 
-Esta aplicação foi projetada para ser hospedada **100% gratuitamente** na nuvem sem precisar manter o computador ligado.
+Esta aplicação está pronta para ser hospedada **100% gratuitamente** na nuvem.
 
 ### Passo 1: Publicar o Repositório no GitHub
-1. Inicialize o repositório Git local e faça o commit inicial:
+1. Commit inicial:
    ```bash
-   git init
    git add .
-   git commit -m "feat: inicialização do Prof. Turing AI UNINTER"
+   git commit -m "feat: migração para Hugging Face Inference API e autenticação via st.secrets"
    ```
-2. Crie um novo repositório público no seu GitHub (ex: `prof-turing-ai`).
-3. Conecte o repositório remoto e envie o código:
+2. Envie as alterações para o seu repositório remoto no GitHub:
    ```bash
-   git remote add origin https://github.com/SEU_USUARIO/prof-turing-ai.git
-   git branch -M main
    git push -u origin main
    ```
 
 ### Passo 2: Conectar ao Streamlit Community Cloud
 1. Acesse **[share.streamlit.io](https://share.streamlit.io/)** e faça login com sua conta do GitHub.
-2. Clique no botão **"New app"** (Novo App).
+2. Clique no botão **"New app"**.
 3. Selecione o repositório `SEU_USUARIO/prof-turing-ai` e a branch `main`.
 4. Em **Main file path**, informe: `src/app.py`.
-5. Clique em **"Advanced settings..."** (Configurações Avançadas) e adicione em **Secrets**:
+5. Clique em **"Advanced settings..."** e na aba **Secrets**, insira:
    ```toml
-   GEMINI_API_KEY = "sua_chave_do_google_ai_studio"
+   HUGGINGFACE_TOKEN = "hf_seu_token_do_hugging_face"
    ```
-6. Clique em **"Deploy!"**. Em instantes, seu Tutor Agêntico estará online e acessível por qualquer navegador no mundo!
+6. Clique em **"Deploy!"**. Em instantes, seu Tutor Agêntico Open Source estará online!
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
-- **[Python 3.11](https://www.python.org/)** - Linguagem base da aplicação.
+- **[Python 3.11](https://www.python.org/)** - Linguagem base.
 - **[Streamlit](https://streamlit.io/)** - Framework open-source para UIs reativas.
-- **[Google GenAI SDK](https://github.com/googleapis/python-genai)** - SDK oficial moderno do Google Gemini (`from google import genai`).
+- **[Hugging Face Hub SDK](https://huggingface.co/docs/huggingface_hub/)** - SDK oficial da Hugging Face (`InferenceClient`).
+- **[Qwen2.5-Coder / Llama-3.1](https://huggingface.co/models)** - Modelos LLM de código aberto de alta performance.
 - **[PyTest](https://docs.pytest.org/)** - Framework de testes unitários.
-- **[Python-Dotenv](https://github.com/theskumar/python-dotenv)** - Gerenciamento flexível de variáveis de ambiente.
 
 ---
 
