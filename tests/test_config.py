@@ -74,5 +74,5 @@ def test_hf_models_config():
     """Valida a configuração dos modelos Open Source do Hugging Face."""
     assert DEFAULT_MODEL in AVAILABLE_MODELS
     assert "Qwen/Qwen2.5-Coder-7B-Instruct" in AVAILABLE_MODELS
-    assert "meta-llama/Meta-Llama-3.1-8B-Instruct" in AVAILABLE_MODELS
+    assert "mistralai/Mistral-7B-Instruct-v0.3" in AVAILABLE_MODELS
     assert len(AVAILABLE_MODELS) >= 2

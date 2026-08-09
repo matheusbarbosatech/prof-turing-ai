@@ -8,12 +8,13 @@ from typing import Dict, List
 APP_TITLE = "Prof. Turing AI"
 APP_SUBTITLE = "Tutor Agêntico de Ciência da Computação UNINTER (Hugging Face Open Source)"
 
-# Modelos Open Source Suportados na Hugging Face Inference API
+# Modelos Open Source Suportados na Hugging Face Serverless Inference API
 DEFAULT_MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
 AVAILABLE_MODELS = [
     "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "mistralai/Mistral-7B-Instruct-v0.3",
+    "HuggingFaceH4/zephyr-7b-beta",
     "meta-llama/Meta-Llama-3.1-8B-Instruct",
-    "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
 ]
 
 # Matriz Curricular Oficial de Ciência da Computação UNINTER (3.210 Horas)

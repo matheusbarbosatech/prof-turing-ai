@@ -126,7 +126,7 @@ def render_sidebar():
             """
             ** Matriz UNINTER (3.210 Horas)**
             -  5 Módulos Temáticos
-            - 🤖 Modelos Open Source (Qwen / Llama)
+            - 🤖 Modelos Open Source (Qwen / Llama / Mistral)
             - 🔒 Autenticação via `st.secrets`
             - ☁️ Deploy Gratuito Streamlit Cloud
             """
@@ -167,11 +167,24 @@ def stream_hf_response(token: str, model_name: str, system_prompt: str, messages
                     yield delta.content
 
     except Exception as e:
-        yield (
-            f"\n\n⚠️ **Erro durante a comunicação com a Hugging Face Inference API:**\n"
-            f"`{str(e)}`\n\n"
-            f" Verifique se o token em `st.secrets[\"HUGGINGFACE_TOKEN\"]` é válido e se o modelo `{model_name}` está disponível na API."
-        )
+        error_msg = str(e)
+        if "403" in error_msg or "permissions" in error_msg.lower() or "forbidden" in error_msg.lower():
+            yield (
+                f"\n\n🚨 **Erro de Permissão do Token Hugging Face (403 Forbidden):**\n"
+                f"O token configurado em `st.secrets[\"HUGGINGFACE_TOKEN\"]` não tem permissão ativada para chamar Inference Providers.\n\n"
+                f"**Como Corrigir em 1 Minuto:**\n"
+                f"1. Acesse [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).\n"
+                f"2. Se estiver usando um **Fine-grained token**, marque a permissão:\n"
+                f"   👉 **User permissions** ➔ **Inference** ➔ **Make calls to Inference Providers**.\n"
+                f"3. Ou crie um novo token do tipo **Read** (tokens de leitura clássicos possuem acesso à Inference API por padrão).\n"
+                f"4. Atualize a Secret no Streamlit Cloud e reinicie o aplicativo."
+            )
+        else:
+            yield (
+                f"\n\n⚠️ **Erro na comunicação com a Hugging Face Inference API:**\n"
+                f"`{error_msg}`\n\n"
+                f"💡 **Dica:** Tente selecionar o modelo `{DEFAULT_MODEL}` na barra lateral (Menu '⚙️ Modelo Open Source')."
+            )
 
 
 def main():
